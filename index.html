@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#075E54">
+<title>InterNOVA · Agente Resolutivo · WDB</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{--g1:#064E47;--g2:#075E54;--g3:#128C7E;--wa:#25D366;--wam:#DCF8C6;--chat:#E5DDD5;--f:'Plus Jakarta Sans',sans-serif;--m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100dvh;overflow:hidden;background:#111827;font-family:var(--f)}
+
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#042F2A,#064E47 50%,#0A7A6C);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;transition:opacity .6s}
+#intro.hide{opacity:0;pointer-events:none}
+.il{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#075E54,#25D366);display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:16px;box-shadow:0 0 0 1px rgba(37,211,102,.3),0 8px 40px rgba(37,211,102,.35)}
+.ibr{color:rgba(255,255,255,.45);font-size:11px;letter-spacing:4px;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.itr{color:#fff;font-size:34px;font-weight:800;letter-spacing:-1.5px;text-align:center;margin-bottom:5px}
+.isu{color:rgba(255,255,255,.5);font-size:13px;text-align:center;margin-bottom:22px;max-width:300px;line-height:1.6}
+.igr{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:22px;width:100%;max-width:400px}
+.icd{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;display:flex;align-items:flex-start;gap:8px}
+.iic{font-size:17px;flex-shrink:0}
+.itx{font-size:11px;color:rgba(255,255,255,.75);font-weight:500;line-height:1.3}
+.itg{font-size:9px;color:var(--wa);font-weight:700;letter-spacing:.5px;display:block;margin-top:2px}
+.ibt{background:var(--wa);color:#fff;border:none;border-radius:18px;padding:16px 0;font-size:16px;font-weight:800;cursor:pointer;width:100%;max-width:360px;font-family:var(--f);box-shadow:0 8px 32px rgba(37,211,102,.4);transition:transform .15s}
+.ibt:active{transform:scale(.97)}
+.icr{margin-top:20px;text-align:center}
+.icr-n{color:rgba(255,255,255,.75);font-size:13px;font-weight:700}
+.icr-r{color:rgba(255,255,255,.38);font-size:11px;margin-top:2px}
+.icr-t{color:var(--wa);font-size:11px;font-weight:700;margin-top:3px;letter-spacing:.5px}
+
+/* MAIN */
+#main{display:none;height:100dvh;flex-direction:column}
+#main.show{display:flex}
+.topbar{background:var(--g2);flex-shrink:0}
+.tb1{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#128C7E,#25D366);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.tbn{color:#fff;font-size:15px;font-weight:700}
+.tbs{color:rgba(255,255,255,.6);font-size:10px;margin-top:1px}
+.tbbg{margin-left:auto;background:rgba(37,211,102,.2);border:1px solid rgba(37,211,102,.4);border-radius:7px;padding:4px 10px;color:#4ADE80;font-size:9px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.ctx{background:rgba(0,0,0,.2);padding:5px 14px;display:flex;align-items:center;gap:5px}
+.ctxd{width:5px;height:5px;border-radius:50%;background:#4ADE80;animation:pu 2s infinite;flex-shrink:0}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.25}}
+.ctxl{font-size:9px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:.5px}
+.ctxv{font-size:10px;color:#4ADE80;font-weight:700;margin-left:auto;max-width:72%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{background:rgba(0,0,0,.15);padding:5px 10px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:4px 9px;font-size:9px;color:rgba(255,255,255,.6);font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;font-family:var(--f)}
+.tab.on{background:var(--wa);border-color:var(--wa);color:#fff}
+
+/* CHAT */
+.chat{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--chat);-webkit-overflow-scrolling:touch}
+.dp{align-self:center;background:rgba(0,0,0,.12);border-radius:10px;padding:4px 14px;font-size:11px;color:#666}
+.sm{align-self:center;background:rgba(7,94,84,.1);border:1px solid rgba(7,94,84,.18);border-radius:10px;padding:5px 14px;font-size:11px;color:var(--g2);font-weight:600;text-align:center;max-width:94%}
+.b{max-width:86%;border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.55;word-break:break-word}
+.b.bot{background:#fff;align-self:flex-start;border-top-left-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.b.usr{background:var(--wam);align-self:flex-end;border-top-right-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bt{font-size:9px;color:#999;margin-top:5px;text-align:right}
+.b.bot .bt{text-align:left}
+.lvl{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:6px;border:.5px solid;font-family:var(--m)}
+.nlu{background:#EDE9FE;color:#7C3AED;border-color:#7C3AED}
+.api{background:#D1FAE5;color:#065F46;border-color:#065F46}
+.ia{background:#FEF3C7;color:#92400E;border-color:#92400E}
+.hum{background:#FEE2E2;color:#991B1B;border-color:#991B1B}
+.wa2{background:#E7F8EE;color:#075E54;border-color:#075E54}
+.pay{background:#FFF1F2;color:#9F1239;border-color:#9F1239}
+.ty{display:flex;gap:4px;align-items:center;padding:12px 14px;background:#fff;border-radius:14px;align-self:flex-start;border-top-left-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.dt{width:7px;height:7px;border-radius:50%;background:#ccc;animation:bx 1.2s infinite}
+.dt:nth-child(2){animation-delay:.2s}.dt:nth-child(3){animation-delay:.4s}
+@keyframes bx{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* WHATSAPP LIST TOP 10 */
+.wlist{align-self:flex-start;width:92%;max-width:420px;background:#fff;border-radius:14px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.12)}
+.wlh{background:linear-gradient(135deg,var(--g1),var(--g2));padding:10px 14px}
+.wlht{color:#fff;font-size:12px;font-weight:800}
+.wlhs{color:rgba(255,255,255,.6);font-size:10px;margin-top:1px}
+.wli{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #f5f5f5;cursor:pointer;transition:background .15s}
+.wli:last-child{border:none}
+.wli:active,.wli.sel{background:#f0fdf4}
+.wlin{font-size:13px;font-weight:600;color:#111}
+.wlid{font-size:10px;color:#888;margin-top:1px}
+.wlip{font-size:13px;font-weight:800;color:var(--g2);flex-shrink:0;margin-left:10px}
+.wlf{padding:8px 14px;border-top:1px solid #f0f0f0}
+
+/* COTIZACIÓN CARD */
+.ccard{align-self:flex-start;width:94%;max-width:460px;background:#fff;border-radius:14px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.cch{background:linear-gradient(135deg,var(--g1),var(--g2));padding:12px 16px}
+.ccht{color:#fff;font-size:12px;font-weight:800;letter-spacing:.5px}
+.cchs{color:rgba(255,255,255,.55);font-size:10px;margin-top:2px}
+.ccb{padding:12px 16px}
+.ccr{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.ccr:last-child{border:none}
+.ccn{font-size:12px;color:#111;font-weight:600}
+.ccc{font-size:9px;color:#999;font-family:var(--m);margin-top:1px}
+.ccp{font-size:10px;color:#666;margin-top:2px;line-height:1.4}
+.ccpr{text-align:right;flex-shrink:0;margin-left:10px}
+.ccpv{font-size:14px;font-weight:800;color:#065F46}
+.ccpd{font-size:10px;color:#059669;font-weight:600;margin-top:1px}
+.cctot{background:#F0FDF4;border-radius:10px;padding:10px 14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.cctl{font-size:12px;font-weight:700;color:#065F46}
+.cctv{font-size:20px;font-weight:800;color:#065F46}
+.cccod{background:var(--g2);border-radius:8px;padding:8px 14px;margin-top:10px;font-family:var(--m);font-size:12px;color:#fff;font-weight:700;text-align:center;letter-spacing:1px}
+.ccconf{font-size:10px;color:#666;margin-top:8px;font-style:italic;line-height:1.5;padding:8px;background:#FFFBEB;border-radius:8px;border-left:3px solid #F59E0B}
+
+/* PAGO CARD */
+.pcard{align-self:flex-start;width:92%;max-width:420px;background:#fff;border-radius:14px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.pch{background:linear-gradient(135deg,#0F172A,#1E293B);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.pchi{font-size:22px}
+.pcht{color:#fff;font-size:13px;font-weight:800}
+.pchs{color:rgba(255,255,255,.5);font-size:10px;margin-top:1px}
+.pcb{padding:14px 16px}
+.pcamt{text-align:center;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #f0f0f0}
+.pcal{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.pcav{font-size:30px;font-weight:800;color:#0F172A;margin-top:2px}
+.pcad{font-size:11px;color:#999;margin-top:2px}
+.pcm{display:flex;flex-direction:column;gap:8px}
+.pcmi{display:flex;align-items:center;gap:12px;border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;cursor:pointer;transition:all .15s}
+.pcmi:active{border-color:var(--g2);background:#f0fdf4;transform:scale(.98)}
+.pcmico{font-size:22px;flex-shrink:0}
+.pcmin{font-size:13px;font-weight:700;color:#111}
+.pcmid{font-size:10px;color:#888;margin-top:1px}
+.pcmitg{font-size:9px;font-weight:800;padding:2px 8px;border-radius:5px;flex-shrink:0}
+.tgg{background:#DCFCE7;color:#065F46}
+.tgb{background:#DBEAFE;color:#1D4ED8}
+.tgy{background:#FEF9C3;color:#854D0E}
+.pcf{background:#f9fafb;padding:10px 16px;border-top:1px solid #f0f0f0;display:flex;align-items:center;gap:6px}
+.pcfi{font-size:13px}
+.pcft{font-size:10px;color:#888}
+.pcfn{font-size:10px;color:#6366F1;font-weight:700;margin-left:auto}
+
+/* PAGO CONFIRMADO */
+.pyok{align-self:flex-start;width:92%;max-width:420px;background:#fff;border-radius:14px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.pyh{background:linear-gradient(135deg,#065F46,#059669);padding:13px 16px;display:flex;align-items:center;gap:12px}
+.pyhck{width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pyht{color:#fff;font-size:13px;font-weight:800}
+.pyhs{color:rgba(255,255,255,.7);font-size:10px;margin-top:1px}
+.pyb{padding:13px 16px}
+.pyr{display:flex;justify-content:space-between;margin-bottom:5px}
+.pyk{font-size:11px;color:#666}
+.pyv{font-size:11px;font-weight:700;color:#111}
+.pytx{font-family:var(--m);font-size:10px;color:#999;margin-top:8px;padding:6px 10px;background:#f9fafb;border-radius:6px}
+
+/* WHATSAPP FLOW */
+.wflow{align-self:flex-start;width:94%;max-width:440px;background:#fff;border-radius:14px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.wfh{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.wfhi{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.wfht{color:#fff;font-size:12px;font-weight:800}
+.wfhs{color:rgba(255,255,255,.5);font-size:10px;margin-top:1px}
+.wfbg{background:var(--wa);color:#fff;border-radius:5px;padding:2px 8px;font-size:9px;font-weight:800;margin-left:auto;flex-shrink:0}
+.wfb{padding:14px 16px}
+.wff{margin-bottom:11px}
+.wfl{font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.wfi{width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;color:#111;font-family:var(--f);background:#fafafa}
+.wfsel{width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;color:#111;font-family:var(--f);background:#fafafa}
+.wfrw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wfch{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.wfchp{border:1.5px solid #ddd;border-radius:20px;padding:6px 12px;font-size:11px;font-weight:600;color:#555;cursor:pointer;transition:all .15s;font-family:var(--f)}
+.wfchp.sel{background:var(--g2);border-color:var(--g2);color:#fff}
+.wfsub{width:100%;background:var(--wa);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;font-family:var(--f);margin-top:6px}
+.wfsub:active{opacity:.85}
+.wfft{padding:8px 16px;background:#f9fafb;border-top:1px solid #f0f0f0;font-size:9px;color:#aaa;text-align:center}
+
+/* RESULTADO */
+.rcard{align-self:flex-start;width:94%;max-width:440px;background:#fff;border-radius:14px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.15)}
+.rch{background:linear-gradient(135deg,var(--g1),var(--g2));padding:12px 16px;display:flex;align-items:center;gap:10px}
+.rchl{width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.rcht{color:#fff;font-size:12px;font-weight:800}
+.rchs{color:rgba(255,255,255,.55);font-size:10px;margin-top:1px}
+.rchst{background:#4ADE80;color:#064E47;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:800;flex-shrink:0;margin-left:auto}
+.rcb{padding:12px 16px}
+.rcs{font-size:9px;font-weight:800;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid #f0f0f0}
+.rcr{display:flex;justify-content:space-between;margin-bottom:5px}
+.rck{font-size:11px;color:#666}
+.rcv{font-size:11px;font-weight:700;color:#111}
+.rcres{background:#F0FDF4;border-radius:10px;padding:10px 12px;margin-bottom:7px;border-left:4px solid #16A34A}
+.rcren{font-size:12px;font-weight:700;color:#111;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.rcrenl{background:#DCFCE7;color:#16A34A;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:800}
+.rcrgr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.rcrb{background:#fff;border-radius:7px;padding:6px 8px;text-align:center;border:1px solid #e5e7eb}
+.rcrl{font-size:9px;color:#999;text-transform:uppercase;letter-spacing:.3px}
+.rcrv{font-size:12px;font-weight:800;color:#065F46;margin:2px 0}
+.rcrf{font-size:9px;color:#666}
+.rcdl{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--g2);border-radius:10px;padding:11px;margin-top:10px;cursor:pointer;border:none;width:100%;font-family:var(--f)}
+.rcdlt{color:#fff;font-size:13px;font-weight:700}
+.rcft{background:#f9fafb;padding:9px 16px;border-top:1px solid #f0f0f0;font-size:10px;color:#999;line-height:1.5}
+
+/* INPUT */
+.ibar{background:#F0EAE0;padding:6px 10px;padding-bottom:max(10px, env(safe-area-inset-bottom));flex-shrink:0;border-top:1px solid rgba(0,0,0,.07);position:relative;z-index:10}
+.irow{display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto}
+.ihnt{text-align:center;font-size:9px;color:#aaa;margin-top:3px}
+.inxt{flex:1;background:var(--wa);color:#fff;border:none;border-radius:24px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--f);box-shadow:0 3px 12px rgba(37,211,102,.4);transition:transform .15s}
+.inxt:active{transform:scale(.97)}
+.inxt:disabled{background:#ccc;box-shadow:none;cursor:default}
+.irst{background:rgba(7,94,84,.1);border:1.5px solid rgba(7,94,84,.25);color:var(--g2);border-radius:24px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f)}
+
+/* iOS Safari fix */
+@supports (-webkit-touch-callout: none) {
+  html, body { height: -webkit-fill-available; }
+  #main { height: -webkit-fill-available; min-height: -webkit-fill-available; }
+}
+#main.show { display: flex; height: 100dvh; min-height: -webkit-fill-available; }
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="il">🔬</div>
+  <div class="ibr">WDB / 593IA</div>
+  <div class="itr">InterNOVA</div>
+  <div class="isu">Agente Resolutivo · INTERLAB S.A.<br>Todo resuelto dentro de WhatsApp · Jelou</div>
+  <div class="igr">
+    <div class="icd"><div class="iic">💬</div><div class="itx">Top 10 exámenes<span class="itg">Catálogo · Selección inmediata</span></div></div>
+    <div class="icd"><div class="iic">💳</div><div class="itx">Pagos integrados<span class="itg">Nuvei · De Una · Tarjetas</span></div></div>
+    <div class="icd"><div class="iic">📅</div><div class="itx">WhatsApp Flows<span class="itg">Agendamiento · 8 ciudades</span></div></div>
+    <div class="icd"><div class="iic">🔬</div><div class="itx">Resultados en el chat<span class="itg">PDF · sin links externos</span></div></div>
+    <div class="icd"><div class="iic">🤖</div><div class="itx">Orden médica con IA<span class="itg">OCR · 557 exámenes</span></div></div>
+    <div class="icd"><div class="iic">🏥</div><div class="itx">14 aseguradoras<span class="itg">Descuento automático</span></div></div>
+  </div>
+  <button class="ibt" onclick="startApp()">Iniciar demo ▶</button>
+  <div class="icr">
+    <div class="icr-n">Juan Carlos Páez</div>
+    <div class="icr-r">WDB · 593IA · Arquitectura de proyectos sobre tecnología</div>
+    <div class="icr-t">JELOU Platform Partner · 593IA</div>
+  </div>
+</div>
+
+<div id="main">
+  <div class="topbar">
+    <div class="tb1">
+      <div class="av">IN</div>
+      <div style="flex:1"><div class="tbn">InterNOVA ✓</div><div class="tbs" id="bst">Agente resolutivo · INTERLAB S.A. · Jelou</div></div>
+      <div class="tbbg">DEMO WDB</div>
+    </div>
+    <div class="ctx">
+      <div class="ctxd"></div>
+      <div class="ctxl">CONTEXTO JELOU</div>
+      <div class="ctxv" id="ctx">Sesión vacía</div>
+    </div>
+    <div class="tabs">
+      <div class="tab on"  onclick="runScene(0)">💬 Cotización</div>
+      <div class="tab"     onclick="runScene(1)">🏥 Con seguro</div>
+      <div class="tab"     onclick="runScene(2)">📋 Orden médica</div>
+      <div class="tab"     onclick="runScene(3)">🔍 Resultados</div>
+      <div class="tab"     onclick="runScene(4)">📅 Agendamiento</div>
+      <div class="tab"     onclick="runScene(5)">💳 Pago completo</div>
+    </div>
+  </div>
+  <div class="chat" id="chat">
+    <div class="dp">Hoy · Demo en vivo · WDB / 593IA para INTERLAB S.A.</div>
+    <div class="sm">InterNOVA · WhatsApp Flows · Nuvei · 557 exámenes · 14 aseguradoras · 8 ciudades</div>
+  </div>
+  <div class="ibar">
+    <div class="irow">
+      <button class="irst" onclick="runScene(currentScene)">↺ Repetir</button>
+      <button class="inxt" id="nxtbtn" onclick="nextStep()">▶ Siguiente paso</button>
+    </div>
+    <div class="ihnt" id="hint">Presiona "Siguiente paso" para avanzar la conversación</div>
+  </div>
+</div>
+
+<script>'use strict';
+// iOS Safari viewport fix
+function fixVH(){
+  var vh=window.innerHeight*0.01;
+  document.documentElement.style.setProperty('--vh',vh+'px');
+  var main=document.getElementById('main');
+  if(main&&main.classList.contains('show')){
+    main.style.height=window.innerHeight+'px';
+  }
+}
+window.addEventListener('resize',fixVH);
+window.addEventListener('orientationchange',function(){setTimeout(fixVH,200);});
+fixVH();
+var currentScene=0,stepIdx=0,running=false;
+function ts(){var n=new Date();return n.getHours()+':'+('0'+n.getMinutes()).slice(-2);}
+function scrollDn(){var c=document.getElementById('chat');setTimeout(function(){c.scrollTop=c.scrollHeight+999;},60);}
+function setCtx(t){document.getElementById('ctx').textContent=t;}
+function setHint(t){document.getElementById('hint').textContent=t;}
+
+function addBot(html,tag,lvl){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b bot';
+  var em={'api':'⚡','ia':'🤖','wa2':'⚡','pay':'💳','nlu':'🧠'}[lvl]||'🧠';
+  d.innerHTML=html+'<br><span class="lvl '+lvl+'">'+em+' '+tag+'</span><div class="bt">'+ts()+'</div>';
+  c.appendChild(d);scrollDn();
+}
+function addUsr(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b usr';
+  d.innerHTML=t+'<div class="bt">'+ts()+' ✓✓</div>';
+  c.appendChild(d);scrollDn();
+}
+
+// ── CARDS INLINE ─────────────────────────────────────────────
+function HDR(title,sub,extra){
+  extra=extra||'';
+  return '<div style="background:linear-gradient(135deg,#064E47,#075E54);margin:-10px -13px 10px -13px;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:8px">'+extra+'<div><div style="color:#fff;font-size:12px;font-weight:800">'+title+'</div><div style="color:rgba(255,255,255,.55);font-size:10px;margin-top:1px">'+sub+'</div></div></div>';
+}
+function TOTAL(lbl,val){
+  return '<div style="background:#F0FDF4;border-radius:10px;padding:10px 14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:700;color:#065F46">'+lbl+'</span><span style="font-size:22px;font-weight:800;color:#065F46">'+val+'</span></div>';
+}
+function COD(c){
+  return '<div style="background:#075E54;border-radius:8px;padding:8px 14px;margin-top:10px;font-family:monospace;font-size:12px;color:#fff;font-weight:700;text-align:center;letter-spacing:1px">📄 CÓDIGO: '+c+'</div>';
+}
+function NOTE(t){
+  return '<div style="font-size:10px;color:#666;margin-top:8px;padding:8px;background:#FFFBEB;border-radius:8px;border-left:3px solid #F59E0B">'+t+'</div>';
+}
+function EXROW(name,cod,prep,time,price,dsub){
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f5f5f5">'
+    +'<div><div style="font-size:13px;font-weight:700;color:#111">'+name+'</div>'
+    +'<div style="font-size:10px;color:#999;font-family:monospace">'+cod+'</div>'
+    +'<div style="font-size:11px;color:#666;margin-top:2px">'+prep+'</div>'
+    +'<div style="font-size:11px;color:#666">⏱ '+time+'</div></div>'
+    +'<div style="text-align:right;flex-shrink:0;margin-left:10px"><div style="font-size:14px;font-weight:800;color:#065F46">'+price+'</div>'+(dsub?'<div style="font-size:11px;color:#059669;font-weight:600">'+dsub+'</div>':'')+'</div></div>';
+}
+function EXROW2(name,cod,price){
+  return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5f5f5">'
+    +'<div style="font-size:12px;font-weight:600;color:#111">'+name+' <span style="font-size:9px;color:#999;font-family:monospace">'+cod+'</span></div>'
+    +'<div style="font-size:13px;font-weight:800;color:#065F46">'+price+'</div></div>';
+}
+function RROW(name,val,unit,ref){
+  return '<div style="background:#F0FDF4;border-radius:8px;padding:8px 10px;margin-bottom:6px;border-left:4px solid #16A34A">'
+    +'<div style="font-size:12px;font-weight:700;margin-bottom:4px">'+name+' <span style="background:#DCFCE7;color:#16A34A;border-radius:4px;padding:1px 5px;font-size:9px;font-weight:800">✓ NORMAL</span></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">'
+    +'<div style="background:#fff;border-radius:6px;padding:5px;text-align:center;border:1px solid #e5e7eb"><div style="font-size:9px;color:#999">Resultado</div><div style="font-size:13px;font-weight:800;color:#065F46">'+val+'</div><div style="font-size:9px;color:#666">'+unit+'</div></div>'
+    +'<div style="background:#fff;border-radius:6px;padding:5px;text-align:center;border:1px solid #e5e7eb"><div style="font-size:9px;color:#999">Referencia</div><div style="font-size:11px;font-weight:700;color:#666">'+ref+'</div></div>'
+    +'<div style="background:#fff;border-radius:6px;padding:5px;text-align:center;border:1px solid #e5e7eb"><div style="font-size:9px;color:#999">Estado</div><div style="font-size:11px;font-weight:700;color:#16A34A">Normal</div></div>'
+    +'</div></div>';
+}
+function PMETHOD(ico,name,desc,tag,tagcls){
+  return '<div style="display:flex;align-items:center;gap:12px;border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin-bottom:6px">'
+    +'<span style="font-size:22px;flex-shrink:0">'+ico+'</span>'
+    +'<div style="flex:1"><div style="font-size:13px;font-weight:700;color:#111">'+name+'</div>'
+    +'<div style="font-size:10px;color:#888;margin-top:1px">'+desc+'</div></div>'
+    +'<span style="font-size:9px;font-weight:800;padding:2px 8px;border-radius:5px;flex-shrink:0;'+tagcls+'">'+tag+'</span></div>';
+}
+
+// ── TOP 10 HTML ───────────────────────────────────────────────
+function top10Html(){
+  var items=[
+    ['Glucosa en ayunas','Ayuno 8h · GLUA','$8.50'],
+    ['Hemograma completo','Ayuno 4h · HEM','$9.50'],
+    ['TSH (hormona tiroidea)','Sin ayuno · TSH','$12.00'],
+    ['Perfil lipídico','Ayuno 12h · LIPI','$18.00'],
+    ['Creatinina','Sin ayuno · CREA','$7.00'],
+    ['Hepatitis B (HBsAg)','Sin ayuno · HEBSAG','$14.00'],
+    ['VIH (anticuerpos)','Sin ayuno · VIH','$15.00'],
+    ['HbA1c (glucosilada)','Sin ayuno · HBA1C','$14.00'],
+    ['Examen de orina','1ª orina mañana · EGO','$6.50'],
+    ['Urea / BUN','Sin ayuno · UREA','$7.00'],
+  ];
+  var rows=items.map(function(i){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #f5f5f5">'
+      +'<div><div style="font-size:13px;font-weight:600;color:#111">'+i[0]+'</div>'
+      +'<div style="font-size:10px;color:#888;margin-top:1px">'+i[1]+'</div></div>'
+      +'<div style="font-size:13px;font-weight:800;color:#075E54;flex-shrink:0;margin-left:10px">'+i[2]+'</div></div>';
+  }).join('');
+  return '<div style="background:linear-gradient(135deg,#064E47,#075E54);padding:10px 14px;border-radius:10px 10px 0 0 !important;margin:-10px -13px 0 -13px">'
+    +'<div style="color:#fff;font-size:12px;font-weight:800">📋 Los 10 exámenes más solicitados</div>'
+    +'<div style="color:rgba(255,255,255,.6);font-size:10px;margin-top:1px">Catálogo Interlab · 557 pruebas</div></div>'
+    +rows
+    +'<div style="padding:6px 14px;border-top:1px solid #f0f0f0;margin:0 -13px -10px -13px"><span class="lvl wa2">⚡ WhatsApp List Message · Catálogo Interlab · Jelou</span></div>';
+}
+
+// ── SCENES ────────────────────────────────────────────────────
+var TODAY='26/04/2026';
+var FMIN='2026-04-27';
+
+var SCENES=[
+// 0: COTIZACIÓN
+{ctx:'🏙 Guayaquil · 👤 particular · 🔬 Glucosa',steps:[
+  {fn:function(){addUsr('cuánto cuesta una glucosa');}},
+  {fn:function(){addBot('Bienvenido a Interlab. Con gusto le ayudo.<br>Para darle el precio correcto, ¿para qué ciudad necesita la cotización?','NLU → COTIZAR · esperando ciudad · Jelou','nlu');}},
+  {fn:function(){addUsr('Guayaquil');}},
+  {fn:function(){addBot('¿Esta consulta es a título personal o en nombre de una empresa o convenio?','NLU → COTIZAR · ciudad: Guayaquil · Jelou','nlu');}},
+  {fn:function(){addUsr('personal, para mí');}},
+  {fn:function(){addBot('¿Cuenta con algún seguro médico privado?<br><br>Interlab tiene convenio con <strong>14 aseguradoras</strong>:<br>Saludsa · Medec · Mediken · Best Doctors · Humana · Latina Salud · Planvital · VUMI · Asisken · Sweaden · Bupa · BMI · Pan American Life · 4ever','NLU → COTIZAR · 14 aseguradoras disponibles · Jelou','nlu');}},
+  {fn:function(){addUsr('no tengo seguro');}},
+  {fn:function(){addBot('¿Qué examen necesita cotizar?<br>Seleccione del catálogo o escriba el nombre:<br><br>'+top10Html(),'NLU + IA → catálogo Top 10 · 557 exámenes Interlab · Jelou','ia');}},
+  {fn:function(){addUsr('Glucosa en ayunas');}},
+  {fn:function(){
+    addBot(
+      HDR('🔬 COTIZACIÓN INTERLAB','Guayaquil · Particular · Sin seguro')
+      +EXROW('Glucosa en ayunas','GLUA · Sangre venosa','Ayuno de 8 horas. Puede tomar agua.','4 horas hábiles','$8.50','')
+      +TOTAL('TOTAL PARTICULAR','$8.50')
+      +COD('COT-2026-4821')
+      +NOTE('✅ Precio particular en Guayaquil · Tarifa vigente '+TODAY+' · Sedes: Matriz (24/7) · Interhospital · Urdesa'),
+      'API Cotizador [GLUA] → Guayaquil · Particular · Jelou','api');
+    setHint('✅ Cotización entregada. Presiona Siguiente para pagar o agendar.');
+  }},
+  {fn:function(){addBot('¿Desea pagar ahora o agendar su cita?','Cotización completada · Jelou','api');}},
+]},
+// 1: CON SEGURO BMI
+{ctx:'🏙 Quito · 👤 particular · 🏥 BMI · 🔬 Hemograma+TSH',steps:[
+  {fn:function(){addUsr('quiero cotizar unos exámenes para Quito');}},
+  {fn:function(){addBot('Con gusto. ¿Esta consulta es a título personal o en nombre de una empresa?','NLU → COTIZAR · ciudad: Quito · Jelou','nlu');}},
+  {fn:function(){addUsr('personal');}},
+  {fn:function(){addBot('¿Cuenta con algún seguro médico privado?<br><br>14 aseguradoras con convenio:<br>Saludsa · Medec · Mediken · Best Doctors · Humana · Latina Salud · Planvital · VUMI · Asisken · Sweaden · Bupa · <strong>BMI</strong> · Pan American Life · 4ever','NLU → COTIZAR · 14 aseguradoras · Jelou','nlu');}},
+  {fn:function(){addUsr('tengo seguro BMI');}},
+  {fn:function(){addBot('Perfecto, BMI verificado. ¿Qué exámenes necesita cotizar?<br><br>'+top10Html(),'NLU → COTIZAR · seguro BMI detectado · 20% dto. · Jelou','nlu');}},
+  {fn:function(){addUsr('Hemograma completo y TSH');}},
+  {fn:function(){
+    addBot(
+      HDR('🔬 COTIZACIÓN INTERLAB','Quito · Particular · Seguro BMI (20% descuento)')
+      +EXROW('Hemograma completo','HEM · Sangre venosa','Ayuno de 4 horas.','4 horas hábiles','$9.50','$7.60 c/BMI')
+      +EXROW('TSH','TSH · Sangre venosa','Sin ayuno.','24 horas hábiles','$12.00','$9.60 c/BMI')
+      +TOTAL('TOTAL CON BMI','$17.20')
+      +'<div style="font-size:11px;color:#888;text-align:center;margin-top:4px">(vs $21.50 sin seguro — ahorro $4.30)</div>'
+      +COD('COT-2026-7734')
+      +NOTE('✅ Precio con seguro BMI (20% dto.) en Quito · Tarifa vigente '+TODAY),
+      'API Cotizador [HEM+TSH] → Quito · Seguro BMI (20% dto.) · Jelou','api');
+    setHint('✅ Cotización con descuento BMI. Total $17.20 vs $21.50 sin seguro.');
+  }},
+]},
+// 2: ORDEN MÉDICA
+{ctx:'🤖 IA generativa → OCR · 5 exámenes detectados',steps:[
+  {fn:function(){addUsr('tengo la orden de mi médico, pueden cotizarla?');}},
+  {fn:function(){addBot('Por supuesto. Suba la foto de su orden médica y la proceso con IA generativa.<br><br>📎 Envíe la imagen directamente en el chat.','IA generativa → OCR lista · catálogo 557 exámenes · Jelou','ia');}},
+  {fn:function(){
+    // Orden médica simulada
+    var c=document.getElementById('chat');
+    var d=document.createElement('div');
+    d.style.cssText='align-self:flex-end;max-width:240px;background:#fff;border-radius:14px;border-top-right-radius:3px;padding:13px;box-shadow:0 2px 12px rgba(0,0,0,.15);border-top:4px solid #075E54';
+    d.innerHTML='<div style="font-size:11px;font-weight:800;color:#075E54">Dr. Carlos Mendoza Vera</div>'
+      +'<div style="font-size:9px;color:#888;margin-top:1px">Medicina Interna · Reg. 12-3456</div>'
+      +'<hr style="border:none;border-top:1px dashed #ddd;margin:9px 0">'
+      +'<div style="font-size:9px;font-weight:800;color:#444;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Orden de Exámenes</div>'
+      +['Glucosa en ayunas','Hemograma completo','TSH - Hormona tiroidea','Perfil lipídico completo','Creatinina sérica'].map(function(e){
+        return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'
+          +'<div style="width:12px;height:12px;border:1.5px solid #075E54;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:8px;color:#075E54;font-weight:900;flex-shrink:0">✓</div>'
+          +'<div style="font-size:11px;color:#222;font-weight:500">'+e+'</div></div>';
+      }).join('')
+      +'<hr style="border:none;border-top:1px dashed #ddd;margin:9px 0">'
+      +'<div style="font-size:9px;color:#888">Guayaquil, '+TODAY+'</div>'
+      +'<div style="font-size:9px;color:#aaa;margin-top:6px;text-align:right">'+ts()+' ✓✓ · Orden médica</div>';
+    c.appendChild(d);scrollDn();
+  }},
+  {fn:function(){addBot('🤖 <em>Procesando imagen con IA generativa...</em>','IA → analizando orden médica · Jelou','ia');}},
+  {fn:function(){addBot('📋 <strong>Orden del Dr. Carlos Mendoza procesada.</strong><br><br>Exámenes detectados y mapeados:<br>✓ Glucosa en ayunas [GLUA]<br>✓ Hemograma completo [HEM]<br>✓ TSH hormona tiroidea [TSH]<br>✓ Perfil lipídico completo [LIPI]<br>✓ Creatinina sérica [CREA]<br><br><strong>5 de 5 exámenes</strong> encontrados en catálogo.<br><br>¿Para qué ciudad necesita la cotización?','IA generativa → OCR · 5 exámenes · catálogo Interlab · Jelou','ia');}},
+  {fn:function(){addUsr('Guayaquil, soy particular, sin seguro');}},
+  {fn:function(){
+    addBot(
+      HDR('🔬 COTIZACIÓN — 5 EXÁMENES','Guayaquil · Particular · Orden Dr. Mendoza')
+      +EXROW2('Glucosa en ayunas','GLUA','$8.50')
+      +EXROW2('Hemograma completo','HEM','$9.50')
+      +EXROW2('TSH','TSH','$12.00')
+      +EXROW2('Perfil lipídico','LIPI','$18.00')
+      +'<div style="display:flex;justify-content:space-between;padding:6px 0"><div style="font-size:12px;font-weight:600;color:#111">Creatinina <span style="font-size:9px;color:#999;font-family:monospace">CREA</span></div><div style="font-size:13px;font-weight:800;color:#065F46">$7.00</div></div>'
+      +TOTAL('TOTAL 5 EXÁMENES','$55.00')
+      +COD('COT-2026-5519')
+      +NOTE('✅ 5 exámenes · Guayaquil · Tarifa vigente '+TODAY),
+      'IA → API Cotizador [GLUA+HEM+TSH+LIPI+CREA] → Guayaquil · Jelou','ia');
+    setHint('✅ 5 exámenes cotizados desde la orden médica. Total: $55.00');
+  }},
+]},
+// 3: RESULTADOS
+{ctx:'🔍 Resultados · Guayaquil · Orden recibida',steps:[
+  {fn:function(){addUsr('quiero ver mis resultados de laboratorio');}},
+  {fn:function(){addBot('Con mucho gusto. ¿En qué ciudad se realizó sus exámenes?','NLU → VER_RESULTADOS · esperando ciudad · Jelou','nlu');}},
+  {fn:function(){addUsr('Guayaquil');}},
+  {fn:function(){addBot('Para consultar sus resultados necesito:<br><br>📋 <strong>Su número de orden</strong><br>(viene en el comprobante de pago)','NLU → VER_RESULTADOS · ciudad: Guayaquil · Jelou','nlu');}},
+  {fn:function(){addUsr('2026-48906');}},
+  {fn:function(){addBot('Orden #2026-48906 recibida.<br><br>🔑 Ahora necesito la <strong>clave de acceso</strong><br>(viene junto al número de orden en su comprobante)','NLU → VER_RESULTADOS · orden recibida · Jelou','nlu');}},
+  {fn:function(){addUsr('4821');}},
+  {fn:function(){
+    addBot(
+      HDR('🔬 INTERLAB S.A. · Resultados de Laboratorio','Acred. SAE LCL 17-001 · ISO 9001 · Guayaquil',
+        '<div style="width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🔬</div>')
+      +'<div style="display:inline-block;background:#4ADE80;color:#064E47;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:800;margin-bottom:10px">✓ LISTO</div>'
+      +'<div style="font-size:9px;font-weight:800;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #f0f0f0">Información</div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Número de orden</span><span style="font-size:11px;font-weight:700">2026-48906</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="font-size:11px;color:#666">Fecha</span><span style="font-size:11px;font-weight:700">'+TODAY+'</span></div>'
+      +'<div style="font-size:9px;font-weight:800;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #f0f0f0">Resultados</div>'
+      +RROW('Glucosa en ayunas','92','mg/dL','70-100')
+      +RROW('Hemograma completo','14.8','g/dL','12-17')
+      +RROW('TSH','2.34','μUI/mL','0.5-4.0')
+      +RROW('Perfil lipídico','185','mg/dL','&lt;200')
+      +RROW('Creatinina','0.89','mg/dL','0.6-1.2')
+      +'<div style="background:#075E54;color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;text-align:center;margin-top:8px">📄 Descargar PDF completo</div>'
+      +'<div style="font-size:10px;color:#999;margin-top:8px;line-height:1.5">⚕️ Resultados confidenciales · Ref. OEG-2023/09 · '+TODAY+'</div>',
+      'API Resultados Interlab → Guayaquil | Orden: 2026-48906 | Autenticado · Jelou','api');
+    setHint('✅ Resultados entregados en el chat. Todo dentro de WhatsApp.');
+  }},
+  {fn:function(){addBot('En producción: el botón descarga el PDF directamente al chat de WhatsApp desde la API de Interlab — sin salir nunca del chat.','API Resultados → PDF nativo · Jelou','api');}},
+]},
+// 4: AGENDAMIENTO
+{ctx:'📅 WhatsApp Flow · Agendamiento · 8 ciudades',steps:[
+  {fn:function(){addUsr('quiero agendar una cita para mis exámenes');}},
+  {fn:function(){addBot('Con gusto. Abro el formulario de agendamiento.<br>Puede elegir sede, fecha y hora en las <strong>8 ciudades</strong> de Interlab.','NLU → AGENDAR · WhatsApp Flow · 8 ciudades · Jelou','wa2');}},
+  {fn:function(){
+    addBot(
+      '<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);margin:-10px -13px 10px -13px;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:10px">'
+      +'<div style="width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📅</div>'
+      +'<div style="flex:1"><div style="color:#fff;font-size:12px;font-weight:800">Agendar cita · INTERLAB S.A.</div>'
+      +'<div style="color:rgba(255,255,255,.5);font-size:10px;margin-top:1px">Formulario de agendamiento</div></div>'
+      +'<div style="background:#25D366;color:#fff;border-radius:5px;padding:2px 8px;font-size:9px;font-weight:800;flex-shrink:0">WhatsApp Flow</div></div>'
+      +'<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Examen(es)</div>'
+      +'<input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;color:#111;background:#fafafa" value="Glucosa en ayunas, Hemograma" readonly></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">'
+      +'<div><div style="font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Ciudad</div>'
+      +'<select style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;background:#fafafa"><option>Guayaquil</option><option>Quito</option><option>Cuenca</option><option>Portoviejo</option><option>Manta</option><option>Machala</option><option>Milagro</option><option>Quevedo</option></select></div>'
+      +'<div><div style="font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Hora</div>'
+      +'<select style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;background:#fafafa"><option>7:00</option><option>8:00</option><option selected>9:00</option><option>10:00</option><option>11:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></div></div>'
+      +'<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Fecha</div>'
+      +'<input type="date" style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;background:#fafafa" value="'+FMIN+'"></div>'
+      +'<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Nombre del paciente</div>'
+      +'<input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;background:#fafafa" placeholder="Nombre completo"></div>'
+      +'<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Celular</div>'
+      +'<input type="tel" style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:9px 12px;font-size:13px;background:#fafafa" placeholder="09XXXXXXXX"></div>'
+      +'<div style="margin-bottom:12px"><div style="font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Tipo de atención</div>'
+      +'<div style="display:flex;gap:8px"><div style="border:2px solid #075E54;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;background:#075E54;color:#fff">🏥 En sede</div>'
+      +'<div style="border:1.5px solid #ddd;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;color:#555">🏠 A domicilio</div></div></div>'
+      +'<div style="background:#25D366;color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:800;text-align:center;margin-bottom:4px">Confirmar cita ✓</div>'
+      +'<div style="font-size:9px;color:#aaa;text-align:center">⚡ WhatsApp Flow nativo · Jelou · INTERLAB S.A. · 8 ciudades</div>',
+      'WhatsApp Flow nativo · Agendamiento · Jelou · INTERLAB S.A.','wa2');
+    setHint('📋 Formulario WhatsApp Flow. Presiona Siguiente para ver la confirmación de cita.');
+  }},
+  {fn:function(){
+    var num='AGD-2026-'+Math.floor(10000+Math.random()*89999);
+    addBot(
+      '<div style="background:linear-gradient(135deg,#065F46,#059669);margin:-10px -13px 10px -13px;padding:13px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px">'
+      +'<div style="width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📅</div>'
+      +'<div><div style="color:#fff;font-size:13px;font-weight:800">Cita confirmada · INTERLAB</div>'
+      +'<div style="color:rgba(255,255,255,.7);font-size:10px;margin-top:1px">Guayaquil · '+FMIN+' · 9:00</div></div></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Número de cita</span><span style="font-size:11px;font-weight:700">'+num+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Ciudad / sede</span><span style="font-size:11px;font-weight:700">Guayaquil · Matriz</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Fecha y hora</span><span style="font-size:11px;font-weight:700">'+FMIN+' · 9:00</span></div>'
+      +'<div style="font-family:monospace;font-size:10px;color:#999;margin-top:8px;padding:6px 10px;background:#f9fafb;border-radius:6px">Ref: '+num+' · WhatsApp Flow · Jelou · Interlab</div>'
+      +'<div style="background:#25D366;color:#fff;border-radius:8px;padding:8px 14px;margin-top:10px;font-size:12px;font-weight:700;text-align:center">✅ Recibirá recordatorio por WhatsApp 24h antes</div>',
+      'API Agendamiento Interlab → confirmado · Jelou','api');
+    setHint('✅ Cita confirmada vía WhatsApp Flow. Sin salir del chat.');
+  }},
+  {fn:function(){addBot('¡Cita confirmada! 🎉<br><br>¿Desea pagar ahora o en la sede el día de su cita?','API Agendamiento → completado · Jelou','api');}},
+]},
+// 5: PAGO COMPLETO
+{ctx:'💳 Nuvei · De Una Pichincha · Pago procesado',steps:[
+  {fn:function(){addUsr('quiero pagar mis exámenes ahora');}},
+  {fn:function(){
+    addBot(
+      '<div style="background:linear-gradient(135deg,#0F172A,#1E293B);margin:-10px -13px 10px -13px;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:10px">'
+      +'<span style="font-size:22px">💳</span>'
+      +'<div><div style="color:#fff;font-size:13px;font-weight:800">Pago de exámenes · INTERLAB</div>'
+      +'<div style="color:rgba(255,255,255,.5);font-size:10px;margin-top:1px">Glucosa · Hemograma · TSH · Perfil lipídico · Creatinina</div></div></div>'
+      +'<div style="text-align:center;padding:12px 0;border-bottom:1px solid #f0f0f0">'
+      +'<div style="font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Total a pagar</div>'
+      +'<div style="font-size:32px;font-weight:800;color:#0F172A;margin-top:4px">$55.00</div></div>'
+      +PMETHOD('🏦','De Una · Banco Pichincha','Débito inmediato · Sin comisión · Verificación OTP','RECOMENDADO','background:#DCFCE7;color:#065F46')
+      +PMETHOD('💳','Tarjeta de crédito','Visa · Mastercard · AmEx · Hasta 12 cuotas','CUOTAS','background:#DBEAFE;color:#1D4ED8')
+      +PMETHOD('💰','Tarjeta de débito','Todos los bancos del Ecuador · Pago inmediato','DÉBITO','background:#FEF9C3;color:#854D0E')
+      +'<div style="display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f0">'
+      +'<span>🔒</span><span style="font-size:10px;color:#888">Pago seguro · Cifrado SSL · 3D Secure</span>'
+      +'<span style="font-size:10px;color:#6366F1;font-weight:700;margin-left:auto">Powered by Nuvei</span></div>',
+      'Nuvei · De Una Pichincha · Tarjetas · Jelou · INTERLAB S.A.','pay');
+    setHint('💳 En producción: el usuario toca el método y paga sin salir del chat.');
+  }},
+  {fn:function(){addUsr('Pagar con De Una · Banco Pichincha');}},
+  {fn:function(){addBot('Procesando pago con Nuvei...','Nuvei → procesando · OTP enviado al celular · Jelou','pay');}},
+  {fn:function(){
+    var tx='TXN-'+Date.now().toString().slice(-8);
+    addBot(
+      '<div style="background:linear-gradient(135deg,#065F46,#059669);margin:-10px -13px 10px -13px;padding:13px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px">'
+      +'<div style="width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">✅</div>'
+      +'<div><div style="color:#fff;font-size:14px;font-weight:800">Pago confirmado · $55.00</div>'
+      +'<div style="color:rgba(255,255,255,.7);font-size:10px;margin-top:1px">De Una · Banco Pichincha · INTERLAB</div></div></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Método</span><span style="font-size:11px;font-weight:700">🏦 De Una · Banco Pichincha</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Monto</span><span style="font-size:11px;font-weight:700">$55.00</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Estado</span><span style="font-size:11px;font-weight:700;color:#065F46">✓ Aprobado</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Fecha</span><span style="font-size:11px;font-weight:700">'+TODAY+'</span></div>'
+      +'<div style="font-family:monospace;font-size:10px;color:#999;margin-top:8px;padding:6px 10px;background:#f9fafb;border-radius:6px">TX: '+tx+' · Nuvei · OTP verificado · Jelou · INTERLAB S.A.</div>',
+      'Nuvei → Pago aprobado | De Una Pichincha · OTP verificado · Jelou','pay');
+    setHint('✅ Pago procesado por Nuvei. ¿Desea agendar la cita?');
+  }},
+  {fn:function(){addBot('¡Pago confirmado! 🎉<br><br>Comprobante enviado a su correo registrado.<br><br>¿Desea agendar su cita ahora?','Nuvei → Pago confirmado · Jelou','api');}},
+]},
+];
+
+// ── RUNNER ─────────────────────────────────────────────────
+function runScene(idx){
+  currentScene=idx;stepIdx=0;
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('on',i===idx);});
+  var c=document.getElementById('chat');
+  c.innerHTML='<div class="dp">Hoy · Demo en vivo · WDB / 593IA para INTERLAB S.A.</div>'
+    +'<div class="sm">InterNOVA · WhatsApp Flows · Nuvei · 557 exámenes · 14 aseguradoras · 8 ciudades</div>';
+  document.getElementById('bst').textContent='Agente resolutivo · INTERLAB S.A. · Jelou';
+  setCtx(SCENES[idx].ctx);
+  setHint('▶ Presiona "Siguiente paso" para avanzar');
+  document.getElementById('nxtbtn').disabled=false;
+  document.getElementById('nxtbtn').textContent='▶ Siguiente paso';
+}
+
+function nextStep(){
+  var scene=SCENES[currentScene];
+  if(stepIdx>=scene.steps.length){
+    document.getElementById('nxtbtn').textContent='✅ Completado';
+    setHint('Escenario completado. Selecciona otro arriba o presiona Repetir.');
+    return;
+  }
+  scene.steps[stepIdx].fn();
+  stepIdx++;
+  scrollDn();
+  if(stepIdx>=scene.steps.length){
+    document.getElementById('nxtbtn').textContent='✅ Completado';
+    setHint('Escenario completado. Selecciona otro arriba o presiona Repetir.');
+  }
+}
+
+function startApp(){
+  document.getElementById('intro').className='hide';
+  setTimeout(function(){document.getElementById('intro').style.display='none';},700);
+  document.getElementById('main').className='show';
+  document.getElementById('main').style.height=window.innerHeight+'px';
+  fixVH();
+  runScene(0);
+}
+
+</script>
+</body>
+</html>
